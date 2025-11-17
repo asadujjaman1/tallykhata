@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SSG BLINK</title>
+  <style>
+    :root{--accent:#0b74de;--muted:#666}
+    body{font-family:Inter, system-ui, -apple-system, sans-serif;margin:0;background:#f6f8fb;color:#111}
+    header{background:linear-gradient(90deg,var(--accent),#0b6ad1);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+    .container{max-width:980px;margin:18px auto;padding:12px}
+    .card{background:white;border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(10,20,40,0.06);margin-bottom:12px}
+    h1{font-size:20px;margin:0}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:12px}
+    label{display:block;margin:6px 0 4px;color:var(--muted);font-size:13px}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e6edf6}
+    button{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .small{font-size:13px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #f0f2f7;text-align:left}
+    .right{text-align:right}
+    .actions button{margin-right:6px}
+    .topbar{display:flex;gap:8px;align-items:center}
+    .toggle{display:inline-flex;align-items:center;gap:6px}
+    .note{font-size:13px;color:#555}
+    .danger{background:#ff4d4f}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SSG BLINK</h1>
+    <div class="topbar">
+      <span id="currentUser" class="small">Not signed in</span>
+      <button id="btnSignIn" class="small">Sign In / Register</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>ড্যাশবোর্ড</h2>
+          <div id="dashboard">
+            <p class="note">লোড হচ্ছে…</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>কাস্টমার যোগ করুন</h2>
+          <div>
+            <label>কাস্টমার নাম</label>
+            <input id="custName" placeholder="নাম লিখুন" />
+            <label>মোবাইল নাম্বার</label>
+            <input id="custMobile" placeholder="01XXXXXXXXX" />
+            <label>ঠিকানা</label>
+            <input id="custAddress" placeholder="ঠিকানা" />
+            <label>প্রাথমিক বাকি (ঐচ্ছিক)</label>
+            <input id="custBalance" placeholder="0" type="number" />
+            <div style="margin-top:8px">
+              <button id="addCustomer">Add Customer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>কাস্টমার তালিকা</h2>
+          <div id="customerList"></div>
+        </div>
+
+        <div class="card">
+          <h2>রিপোর্টস</h2>
+          <div>
+            <label>তারিখ নির্বাচন (রিপোর্ট)</label>
+            <input type="date" id="reportDate" />
+            <div style="margin-top:8px">
+              <button id="dailyReport">Daily Report</button>
+              <button id="monthlyReport">Monthly Report</button>
+              <button id="downloadPdf">Download PDF</button>
+              <button id="printReport">Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Security / Account</h3>
+          <div id="authArea">
+            <p class="note">Register with name, mobile, password. Login with mobile + password + verification code (simulated).</p>
+            <label>Name</label>
+            <input id="regName" />
+            <label>Mobile</label>
+            <input id="regMobile" />
+            <label>Password</label>
+            <input id="regPassword" type="password" />
+            <div style="margin-top:8px">
+              <button id="btnRegister">Register</button>
+              <button id="btnLogin">Login</button>
+            </div>
+            <div style="margin-top:8px">
+              <button id="btnForgot">Forgot Password</button>
+            </div>
+            <hr />
+            <label>Profile Gmail (for backup & view)</label>
+            <input id="profileGmail" placeholder="you@gmail.com" />
+            <div style="margin-top:8px">
+              <button id="saveGmail">Save Gmail</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Messaging</h3>
+          <div>
+            <label>Send messages to customers</label>
+            <div class="toggle"><input type="checkbox" id="smsToggle" /> <span>Messages enabled</span></div>
+            <label>Message template</label>
+            <textarea id="smsTemplate" rows="4">প্রিয় {{name}}, আপনার বাকি: {{balance}} টাকা।</textarea>
+            <div style="margin-top:8px">
+              <button id="sendSmsAll">Send To All (online)</button>
+            </div>
+            <p class="note">Notice: this prototype will only simulate sending. To actually send SMS, connect a server (Twilio, Nexmo) and set SERVER_SEND_SMS_URL in the code.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Admin</h3>
+          <div>
+            <label>Admin Email</label>
+            <input id="adminEmail" placeholder="admin@gmail.com" />
+            <label>Admin Password</label>
+            <input id="adminPassword" type="password" />
+            <div style="margin-top:8px">
+              <button id="btnAdminLogin">Admin Login</button>
+            </div>
+            <p class="note">Admin can view all users. In this prototype admin is simulated.</p>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Single-file JS application (prototype). Replace the server placeholders with real endpoints or use Firebase. -->
+  <script>
+    /***********************
+      STORAGE MODEL (localStorage)
+      For production you MUST use a backend (Firebase / Node + DB).
+      This prototype simulates:
+        - Users: {mobile, name, password, gmail, isAdmin}
+        - Customers: {id, name, mobile, address, balance, ownerMobile}
+        - Collections (transactions) stored per customer
+    ************************/
+
+    // Configuration placeholders
+    const SERVER_SEND_SMS_URL = null; // e.g. 'https://your-cloud-function/send-sms'
+    const USE_FIREBASE = false; // if you configure Firebase, change to true and add config below
+
+    // Basic helpers
+    const uid = () => 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const nowISO = () => new Date().toISOString();
+
+    // data layer using localStorage
+    const DBKEY = 'talikhata_db_v1';
+    function loadDB(){
+      const raw = localStorage.getItem(DBKEY);
+      if(raw) return JSON.parse(raw);
+      const root = {users:[], customers:[], tx:[]};
+      localStorage.setItem(DBKEY, JSON.stringify(root));
+      return root;
+    }
+    function saveDB(db){ localStorage.setItem(DBKEY, JSON.stringify(db)); }
+
+    let DB = loadDB();
+    let currentUser = null; // {mobile}
+
+    // bootstrap: create a default admin if none
+    (function ensureAdmin(){
+      const hasAdmin = DB.users.some(u=>u.isAdmin);
+      if(!hasAdmin){
+        DB.users.push({mobile:'01700000000', name:'Admin', password:'admin123', gmail:'admin@example.com', isAdmin:true});
+        saveDB(DB);
+      }
+    })();
+
+    // UI bindings
+    const elements = {
+      addCustomer: document.getElementById('addCustomer'),
+      custName: document.getElementById('custName'),
+      custMobile: document.getElementById('custMobile'),
+      custAddress: document.getElementById('custAddress'),
+      custBalance: document.getElementById('custBalance'),
+      customerList: document.getElementById('customerList'),
+      dashboard: document.getElementById('dashboard'),
+      btnRegister: document.getElementById('btnRegister'),
+      btnLogin: document.getElementById('btnLogin'),
+      regName: document.getElementById('regName'),
+      regMobile: document.getElementById('regMobile'),
+      regPassword: document.getElementById('regPassword'),
+      btnSignIn: document.getElementById('btnSignIn'),
+      currentUser: document.getElementById('currentUser'),
+      btnForgot: document.getElementById('btnForgot'),
+      profileGmail: document.getElementById('profileGmail'),
+      saveGmail: document.getElementById('saveGmail'),
+      smsToggle: document.getElementById('smsToggle'),
+      smsTemplate: document.getElementById('smsTemplate'),
+      sendSmsAll: document.getElementById('sendSmsAll'),
+      dailyReport: document.getElementById('dailyReport'),
+      monthlyReport: document.getElementById('monthlyReport'),
+      reportDate: document.getElementById('reportDate'),
+      downloadPdf: document.getElementById('downloadPdf'),
+      printReport: document.getElementById('printReport'),
+      adminEmail: document.getElementById('adminEmail'),
+      adminPassword: document.getElementById('adminPassword'),
+      btnAdminLogin: document.getElementById('btnAdminLogin')
+    };
+
+    // Authentication (simulated verification code)
+    function registerUser(name,mobile,password){
+      if(DB.users.find(u=>u.mobile===mobile)) return {ok:false,err:'Mobile already registered'};
+      DB.users.push({mobile, name, password, gmail:'', isAdmin:false});
+      saveDB(DB);
+      return {ok:true};
+    }
+    function sendVerificationCode(mobile){
+      // In production you must send real SMS. Here we simulate by storing a code in sessionStorage
+      const code = String(Math.floor(100000 + Math.random()*900000));
+      sessionStorage.setItem('verif_'+mobile, code);
+      alert('Simulated verification code for '+mobile+': '+code+' (in production send SMS)');
+      return code;
+    }
+    function verifyCode(mobile, code){
+      return sessionStorage.getItem('verif_'+mobile)===code;
+    }
+
+    function loginUser(mobile,password){
+      const user = DB.users.find(u=>u.mobile===mobile && u.password===password);
+      if(!user) return {ok:false, err:'Invalid credentials'};
+      // send verification
+      const code = sendVerificationCode(mobile);
+      const userCode = prompt('Enter verification code sent to '+mobile);
+      if(userCode===null) return {ok:false,err:'Verification cancelled'};
+      if(!verifyCode(mobile,userCode)) return {ok:false,err:'Wrong verification code'};
+      currentUser = {mobile:user.mobile, name:user.name, isAdmin:!!user.isAdmin};
+      elements.currentUser.textContent = currentUser.name + ' ('+currentUser.mobile+')';
+      updateUIForUser();
+      return {ok:true};
+    }
+
+    function logout(){ currentUser=null; elements.currentUser.textContent='Not signed in'; updateUIForUser(); }
+
+    // CRUD for customers
+    function addCustomer(name,mobile,address,balance){
+      if(!currentUser) return {ok:false,err:'Login first'};
+      const id = uid();
+      DB.customers.push({id,name,mobile,address,balance: Number(balance||0), ownerMobile: currentUser.mobile});
+      saveDB(DB);
+      renderCustomers();
+      renderDashboard();
+      return {ok:true};
+    }
+    function deleteCustomer(id){
+      DB.customers = DB.customers.filter(c=>c.id!==id);
+      DB.tx = DB.tx.filter(t=>t.customerId!==id);
+      saveDB(DB);
+      renderCustomers();
+      renderDashboard();
+    }
+
+    function addCollection(customerId,amount, note){
+      const cust = DB.customers.find(c=>c.id===customerId);
+      if(!cust) return {ok:false};
+      const tx = {id:uid(), type:'collection', customerId, amount:Number(amount), date:nowISO(), note, by: currentUser?currentUser.mobile:'system'};
+      DB.tx.push(tx);
+      // decrease customer balance
+      cust.balance = Number(cust.balance) - Number(amount);
+      saveDB(DB);
+      renderCustomers(); renderDashboard();
+      return {ok:true,tx};
+    }
+
+    // Reports
+    function dailyReport(dateISO){
+      const dayStart = new Date(dateISO).toISOString().slice(0,10);
+      const txs = DB.tx.filter(t=>t.date.slice(0,10)===dayStart && (!currentUser || DB.customers.find(c=>c.id===t.customerId).ownerMobile===currentUser.mobile));
+      return txs;
+    }
+    function monthlyReport(dateISO){
+      const ym = dateISO.slice(0,7);
+      const txs = DB.tx.filter(t=>t.date.slice(0,7)===ym && (!currentUser || DB.customers.find(c=>c.id===t.customerId).ownerMobile===currentUser.mobile));
+      return txs;
+    }
+
+    // Rendering
+    function renderCustomers(){
+      const list = DB.customers.filter(c=>!currentUser || c.ownerMobile===currentUser.mobile);
+      if(list.length===0){ elements.customerList.innerHTML = '<p class="note">No customers yet.</p>'; return; }
+      let html = '<table><thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th class="right">বাকি</th><th>অ্যাকশন</th></tr></thead><tbody>';
+      for(const c of list){
+        html += `<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.mobile)}</td><td>${escapeHTML(c.address)}</td><td class="right">${Number(c.balance).toFixed(2)}</td><td class="actions"><button onclick="window.appOpenLedger('${c.id}')">Ledger</button><button onclick="window.appCollect('${c.id}')">Collect</button><button onclick="window.appDelete('${c.id}')" class="danger">Delete</button></td></tr>`;
+      }
+      html += '</tbody></table>';
+      elements.customerList.innerHTML = html;
+    }
+
+    function renderDashboard(){
+      const customers = DB.customers.filter(c=>!currentUser || c.ownerMobile===currentUser.mobile);
+      const totalCustomers = customers.length;
+      const totalBalance = customers.reduce((s,c)=>s+Number(c.balance),0);
+      const totalCollections = DB.tx.filter(t=>t.type==='collection' && (!currentUser || DB.customers.find(c=>c.id===t.customerId).ownerMobile===currentUser.mobile)).reduce((s,t)=>s+Number(t.amount),0);
+      elements.dashboard.innerHTML = `<div class="small">Total customers: <strong>${totalCustomers}</strong></div><div class="small">Total outstanding: <strong>${totalBalance.toFixed(2)}</strong></div><div class="small">Total collected (all time): <strong>${totalCollections.toFixed(2)}</strong></div>`;
+    }
+
+    function escapeHTML(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m];}); }
+
+    // Actions bound to window for inline onclick
+    window.appDelete = function(id){ if(!confirm('Delete customer?')) return; deleteCustomer(id); };
+    window.appOpenLedger = function(id){ const c = DB.customers.find(x=>x.id===id); if(!c) return alert('Not found');
+      const txs = DB.tx.filter(t=>t.customerId===id);
+      let msg = `Ledger for ${c.name} (Balance: ${c.balance.toFixed(2)})\n`;
+      for(const t of txs){ msg += `${t.date.slice(0,10)} ${t.type} ${t.amount} by ${t.by} - ${t.note||''}\n`; }
+      alert(msg);
+    };
+    window.appCollect = function(id){ const amount = prompt('Collection amount:'); if(!amount) return; const note = prompt('Note (optional)')||''; addCollection(id, amount, note); };
+
+    // Messaging (simulated)
+    async function sendSmsToNumber(number,text){
+      if(!SERVER_SEND_SMS_URL){ console.log('Simulated send SMS to',number,text); return {ok:true}; }
+      // Real send - POST to SERVER_SEND_SMS_URL {to, message}
+      try{
+        const rsp = await fetch(SERVER_SEND_SMS_URL, {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({to:number, message:text})});
+        return await rsp.json();
+      }catch(e){ return {ok:false,err:e.message}; }
+    }
+
+    elements.sendSmsAll.addEventListener('click', async ()=>{
+      if(!elements.smsToggle.checked) return alert('Messaging is turned off');
+      const customers = DB.customers.filter(c=>!currentUser || c.ownerMobile===currentUser.mobile);
+      for(const c of customers){
+        const text = elements.smsTemplate.value.replace('{{name}}', c.name).replace('{{balance}}', Number(c.balance).toFixed(2));
+        await sendSmsToNumber(c.mobile, text);
+      }
+      alert('Messages simulated/sent (check console or implement SERVER_SEND_SMS_URL)');
+    });
+
+    // Reports -> PDF & print using simple window.print or jsPDF (we will use a simple printable page)
+    elements.dailyReport.addEventListener('click', ()=>{
+      const date = elements.reportDate.value||new Date().toISOString().slice(0,10);
+      const txs = dailyReport(date);
+      const txt = `Daily report for ${date}\nTransactions: ${txs.length}`;
+      alert(txt);
+    });
+    elements.monthlyReport.addEventListener('click', ()=>{
+      const date = elements.reportDate.value||new Date().toISOString().slice(0,10);
+      const txs = monthlyReport(date);
+      alert(`Monthly report for ${date.slice(0,7)} - ${txs.length} transactions`);
+    });
+
+    elements.downloadPdf.addEventListener('click', ()=>{
+      // Simple fallback: open printable window and let user save as PDF
+      const w = window.open('','_blank');
+      w.document.write('<pre>'+escapeHTML(JSON.stringify({customers:DB.customers, tx:DB.tx},null,2))+'</pre>');
+      w.document.close();
+    });
+    elements.printReport.addEventListener('click', ()=>{ window.print(); });
+
+    // Register / Login buttons
+    elements.btnRegister.addEventListener('click', ()=>{
+      const name = elements.regName.value.trim(); const mobile = elements.regMobile.value.trim(); const pass = elements.regPassword.value;
+      if(!name||!mobile||!pass) return alert('Provide name, mobile, password');
+      const res = registerUser(name,mobile,pass);
+      if(!res.ok) return alert(res.err);
+      alert('Registered. Now login.');
+    });
+    elements.btnLogin.addEventListener('click', ()=>{
+      const mobile = elements.regMobile.value.trim(); const pass = elements.regPassword.value;
+      if(!mobile||!pass) return alert('Provide mobile and password');
+      const res = loginUser(mobile,pass);
+      if(!res.ok) return alert(res.err);
+    });
+
+    elements.btnSignIn.addEventListener('click', ()=>{
+      // open a simple flow: if not signed in, focus register; if signed in, logout
+      if(currentUser) { if(confirm('Logout?')) logout(); return; }
+      alert('Use right side Security panel to Register / Login.');
+    });
+
+    elements.saveGmail.addEventListener('click', ()=>{
+      if(!currentUser) return alert('Login first');
+      const g = elements.profileGmail.value.trim();
+      const user = DB.users.find(u=>u.mobile===currentUser.mobile);
+      if(user){ user.gmail = g; saveDB(DB); alert('Gmail saved locally for this profile. For real backup use server / Firebase.'); }
+    });
+
+    elements.btnForgot.addEventListener('click', ()=>{
+      const mobile = prompt('Enter your mobile to reset password'); if(!mobile) return;
+      const user = DB.users.find(u=>u.mobile===mobile); if(!user) return alert('Mobile not found');
+      const code = sendVerificationCode(mobile);
+      const entered = prompt('Enter verification code'); if(!entered) return alert('Cancelled');
+      if(!verifyCode(mobile,entered)) return alert('Wrong code');
+      const newpass = prompt('Enter new password'); if(!newpass) return alert('Cancelled');
+      user.password = newpass; saveDB(DB); alert('Password reset.');
+    });
+
+    elements.addCustomer.addEventListener('click', ()=>{
+      if(!currentUser) return alert('Please login first');
+      const name = elements.custName.value.trim(); const mobile = elements.custMobile.value.trim(); const addr = elements.custAddress.value.trim(); const bal = elements.custBalance.value||0;
+      if(!name||!mobile) return alert('Provide customer name & mobile');
+      addCustomer(name,mobile,addr,bal);
+      elements.custName.value=''; elements.custMobile.value=''; elements.custAddress.value=''; elements.custBalance.value='';
+    });
+
+    elements.btnAdminLogin.addEventListener('click', ()=>{
+      const email = elements.adminEmail.value.trim(); const pass = elements.adminPassword.value;
+      const admin = DB.users.find(u=>u.isAdmin && u.gmail===email && u.password===pass);
+      if(!admin) return alert('Admin credentials invalid in this prototype');
+      alert('Admin logged in. Listing all users in console.');
+      console.log('All users:', DB.users);
+      // Admin view: show all users
+      const w = window.open('','_blank');
+      w.document.write('<h3>All users</h3><pre>'+JSON.stringify(DB.users,null,2)+'</pre>');
+    });
+
+    // init
+    renderCustomers(); renderDashboard();
+
+    // Expose DB for debugging
+    window._DB = DB;
+
+    // small helper to persist DB reference when changes
+    window.saveDB = ()=>{ saveDB(DB); renderCustomers(); renderDashboard(); };
+
+    // note: Many features (real verification, gmail backup, centralized admin) require server or Firebase.
+    // See README comments in the code to integrate Firebase Auth (phone + email) and Firestore for persistent central storage.
+  </script>
+</body>
+</html>
